@@ -9,6 +9,50 @@ if (args.length === 1 && args[0] === '--version') {
   process.exit(0);
 }
 
+if (args[0] === 'access') {
+  if (process.env.SOTTO_PROBE_ACCESS === 'old') process.exit(2);
+  if (args.includes('--help')) {
+    const action = args.includes('show') ? 'show [OPTIONS] <ID>' : 'request [OPTIONS] <ENVIRONMENT_ID>';
+    process.stdout.write(`Usage: sotto.exe access --org <ORG> ${action}\n`);
+    process.exit(0);
+  }
+  if (args.includes('my-requests')) {
+    if (process.env.SOTTO_PROBE_ACCESS === 'unavailable') process.exit(5);
+    if (process.env.SOTTO_PROBE_ACCESS === 'malformed') {
+      process.stdout.write('{"items":[]}');
+      process.exit(0);
+    }
+    const existing = args[args.indexOf('--org') + 1] === 'team-existing';
+    const cursor = args.some((argument) => argument === '--cursor' || argument.startsWith('--cursor='));
+    process.stdout.write(JSON.stringify({
+      items: cursor ? [{
+        id: '550e8400-e29b-41d4-a716-446655440000',
+        environment: 'development-id',
+        label: 'Development',
+        state: 'Pending',
+        submittedAt: '2026-12-15T10:00:00Z',
+      }] : [{
+        id: '550e8400-e29b-41d4-a716-446655440001',
+        environment: 'other-development-id',
+        label: 'Development',
+        state: 'Pending',
+        submittedAt: '2026-12-15T10:00:00Z',
+      }],
+      nextCursor: existing && !cursor ? 'second-page' : null,
+    }));
+    process.exit(0);
+  }
+  if (args.includes('request') || args.includes('show')) {
+    writeFileSync(process.env.SOTTO_PROBE_RESULT, JSON.stringify({
+      args,
+      cwd: process.cwd(),
+      tty: !!process.stdin.isTTY,
+    }));
+    process.exit(0);
+  }
+  process.exit(2);
+}
+
 let environment;
 if (args[0] === '--env') {
   environment = args[1];

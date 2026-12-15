@@ -3,6 +3,7 @@ import { execFile } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import * as path from 'node:path';
 import { addSottoTask } from './add-task';
+import { requestAccess } from './request-access';
 import { taskAuthoringProblem, taskContextProblem } from './task-policy';
 
 interface SottoTaskDefinition extends vscodeApi.TaskDefinition {
@@ -15,6 +16,7 @@ const reportedProblems = new Map<string, number>();
 
 export function activate(context: vscodeApi.ExtensionContext): void {
   context.subscriptions.push(
+    vscodeApi.commands.registerCommand('sotto.requestAccess', requestAccess),
     vscodeApi.commands.registerCommand('sotto.addTask', async () => {
       const problem = taskAuthoringProblem(vscodeApi.workspace.isTrusted);
       if (problem) {
