@@ -102,8 +102,15 @@ The Sotto project is pre-1.0 and its cryptography has not received a third-party
 
 ### Request environment access
 
-In a trusted workspace, choose **Sotto: Request Environment Access** from the Command
-Palette. Enter the exact organisation and environment IDs. The extension opens the CLI
-in a visible terminal so you can review the target and confirm the request yourself.
-This requires a CLI that supports `sotto access request` and an issuer with workflow
-actions enabled. You can list environment IDs with `sotto access --org <organisation-id> environments`.
+In a trusted local workspace, right-click the project's `sotto.toml` in Explorer and
+choose **Sotto: Request Environment Access**. You can also use the Command Palette.
+Enter the exact organisation and environment IDs. In a workspace with several projects,
+use the Explorer action to select the project explicitly.
+
+The extension checks your open Access requests for that environment. If one already exists,
+it opens its status in the CLI. Otherwise, it opens the interactive request in a visible
+terminal so you can review the target and confirm it yourself. If the lookup fails, retry
+after restoring access to Sotto or use Access in your browser.
+
+This requires a CLI that supports `sotto access request` and an issuer with workflow actions
+enabled. On Windows, use the native `sotto.exe` executable. List environment IDs with `sotto access --org <organisation-id> environments`.
