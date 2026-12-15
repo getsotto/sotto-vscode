@@ -99,3 +99,11 @@ Sotto commands and tasks are unavailable in Restricted Mode. Trust a workspace o
 This extension runs configured local tasks. It does not install the CLI, browse or edit vault contents, integrate directly with the debugger, or support remote workspace hosts.
 
 The Sotto project is pre-1.0 and its cryptography has not received a third-party audit. Read the project's [security guidance](https://github.com/getsotto/sotto/blob/main/SECURITY.md) before relying on it.
+
+### Request environment access
+
+In a trusted workspace, choose **Sotto: Request Environment Access** from the Command
+Palette. Enter the exact organisation and environment IDs. The extension opens the CLI
+in a visible terminal so you can review the target and confirm the request yourself.
+This requires a CLI that supports `sotto access request` and an issuer with workflow
+actions enabled. You can list environment IDs with `sotto access --org <organisation-id> environments`.

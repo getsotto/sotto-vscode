@@ -19,7 +19,8 @@
   },
   "activationEvents": [
     "onTaskType:sotto",
-    "onCommand:sotto.addTask"
+    "onCommand:sotto.addTask",
+    "onCommand:sotto.requestAccess"
   ],
   "capabilities": {
     "untrustedWorkspaces": {
@@ -35,6 +36,12 @@
       {
         "command": "sotto.addTask",
         "title": "Add Task",
+        "category": "Sotto",
+        "enablement": "isWorkspaceTrusted"
+      },
+      {
+        "command": "sotto.requestAccess",
+        "title": "Request Environment Access",
         "category": "Sotto",
         "enablement": "isWorkspaceTrusted"
       }

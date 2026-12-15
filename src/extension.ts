@@ -15,6 +15,7 @@ const reportedProblems = new Map<string, number>();
 
 export function activate(context: vscodeApi.ExtensionContext): void {
   context.subscriptions.push(
+    vscodeApi.commands.registerCommand('sotto.requestAccess', requestAccess),
     vscodeApi.commands.registerCommand('sotto.addTask', async () => {
       const problem = taskAuthoringProblem(vscodeApi.workspace.isTrusted);
       if (problem) {
@@ -90,6 +91,56 @@ async function resolveSottoTask(task: vscodeApi.Task): Promise<vscodeApi.Task | 
     'Sotto',
     new vscodeApi.ProcessExecution(executable, args, { cwd: folder.uri.fsPath }),
   );
+}
+
+async function requestAccess(): Promise<void> {
+  const problem = taskAuthoringProblem(vscodeApi.workspace.isTrusted);
+  if (problem) {
+    void vscodeApi.window.showErrorMessage(problem);
+    return;
+  }
+
+  const configuredCliPath = vscodeApi.workspace.getConfiguration('sotto').get<string>('cliPath', '');
+  const executable = configuredCliPath.trim() || 'sotto';
+  const supportsAccess = await new Promise<boolean>((resolve) => {
+    execFile(executable, ['access', 'request', '--help'], {
+      timeout: 5_000,
+      maxBuffer: 64 * 1024,
+      windowsHide: true,
+    }, (error, stdout) => {
+      resolve(!error && /^Usage: sotto access .*request.*<ENVIRONMENT_ID>/m.test(stdout));
+    });
+  });
+  if (!supportsAccess) {
+    void vscodeApi.window.showErrorMessage(
+      'Install a Sotto CLI that supports Access requests, or open Sotto Access in your browser.',
+    );
+    return;
+  }
+
+  const ids = [];
+  for (const prompt of ['Enter the exact Sotto organisation ID', 'Enter the exact environment ID']) {
+    const value = await vscodeApi.window.showInputBox({
+      prompt,
+      validateInput: (input) => /^[A-Za-z0-9_-]{1,128}$/.test(input)
+        ? undefined
+        : 'Enter an exact ID containing letters, digits, hyphens or underscores.',
+    });
+    if (value === undefined) {
+      return;
+    }
+    ids.push(value);
+  }
+
+  const task = new vscodeApi.Task(
+    { type: 'sotto-access' },
+    vscodeApi.TaskScope.Global,
+    'Request Environment Access',
+    'Sotto',
+    new vscodeApi.ProcessExecution(executable, ['access', '--org', ids[0], 'request', ids[1]]),
+  );
+  task.presentationOptions = { reveal: vscodeApi.TaskRevealKind.Always, focus: true };
+  await vscodeApi.tasks.executeTask(task);
 }
 
 function getTaskFolder(
