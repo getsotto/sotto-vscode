@@ -13,7 +13,7 @@ if (args[0] === 'access') {
   if (process.env.SOTTO_PROBE_ACCESS === 'old') process.exit(2);
   if (args.includes('--help')) {
     const action = args.includes('show') ? 'show [OPTIONS] <ID>' : 'request [OPTIONS] <ENVIRONMENT_ID>';
-    process.stdout.write(`Usage: sotto access --org <ORG> ${action}\n`);
+    process.stdout.write(`Usage: sotto.exe access --org <ORG> ${action}\n`);
     process.exit(0);
   }
   if (args.includes('my-requests')) {

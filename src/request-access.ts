@@ -33,10 +33,14 @@ export async function requestAccess(resource?: vscode.Uri): Promise<void> {
   }
 
   const configuredCliPath = vscode.workspace.getConfiguration('sotto').get<string>('cliPath', '');
-  const executable = configuredCliPath.trim() || 'sotto';
-  if (process.platform === 'win32' && /\.(?:cmd|bat)$/i.test(executable)) {
+  const configured = configuredCliPath.trim();
+  const executable = process.platform === 'win32' && !configured
+    ? await findWindowsExecutable()
+    : configured || 'sotto';
+  if (!executable || (process.platform === 'win32' &&
+    (!path.isAbsolute(executable) || !/\.exe$/i.test(executable)))) {
     void vscode.window.showErrorMessage(
-      'Set the machine setting `sotto.cliPath` to the native Sotto executable (sotto.exe) for Access requests.',
+      'Set the machine setting `sotto.cliPath` to an absolute path to the native Sotto executable (sotto.exe).',
     );
     return;
   }
@@ -167,6 +171,19 @@ async function promptForId(prompt: string): Promise<string | undefined> {
   return undefined;
 }
 
+async function findWindowsExecutable(): Promise<string | undefined> {
+  for (const directory of (process.env.PATH ?? '').split(path.delimiter)) {
+    if (!path.isAbsolute(directory)) continue;
+    const candidate = path.join(directory, 'sotto.exe');
+    try {
+      if ((await stat(candidate)).isFile()) return candidate;
+    } catch {
+      // Continue through the configured PATH when a directory is unavailable.
+    }
+  }
+  return undefined;
+}
+
 async function supportsAction(
   executable: string,
   action: 'show' | 'request',
@@ -176,8 +193,8 @@ async function supportsAction(
   try {
     const help = await readCli(executable, ['access', action, '--help'], cwd, signal, 5_000);
     return action === 'show'
-      ? /^Usage: sotto access .*\bshow\b.*<ID>/m.test(help)
-      : /^Usage: sotto access .*\brequest\b.*<ENVIRONMENT_ID>/m.test(help);
+      ? /^Usage: sotto(?:\.exe)? access .*\bshow\b.*<ID>/m.test(help)
+      : /^Usage: sotto(?:\.exe)? access .*\brequest\b.*<ENVIRONMENT_ID>/m.test(help);
   } catch {
     return false;
   }
