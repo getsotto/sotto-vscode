@@ -52,6 +52,12 @@
           "command": "sotto.addTask",
           "when": "isWorkspaceTrusted"
         }
+      ],
+      "explorer/context": [
+        {
+          "command": "sotto.requestAccess",
+          "when": "isWorkspaceTrusted && resourceScheme == file && resourceFilename == sotto.toml && !explorerResourceIsFolder"
+        }
       ]
     },
     "taskDefinitions": [
